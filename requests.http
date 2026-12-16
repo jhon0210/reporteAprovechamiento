@@ -1,0 +1,118 @@
+### Colección para la extensión "REST Client" de VS Code
+@base = http://localhost:3000/api/v1
+
+### Login (operario)
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "usuario": "operario1", "clave": "Operario123*" }
+
+###
+@token = {{login.response.body.access_token}}
+@refresh = {{login.response.body.refresh_token}}
+
+### Login (admin)
+# @name loginAdmin
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "usuario": "admin1", "clave": "Admin123*" }
+
+###
+@adminToken = {{loginAdmin.response.body.access_token}}
+
+### Refresh
+POST {{base}}/auth/refresh
+Content-Type: application/json
+
+{ "refresh_token": "{{refresh}}" }
+
+### Perfil
+GET {{base}}/auth/profile
+Authorization: Bearer {{token}}
+
+### Logout
+POST {{base}}/auth/logout
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "refresh_token": "{{refresh}}" }
+
+### Materiales
+GET {{base}}/materiales
+Authorization: Bearer {{token}}
+
+### Crear material (admin)
+POST {{base}}/materiales
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "codigo": 201, "nomMaterial": "Tetra Pak" }
+
+### ECAs (paginado)
+GET {{base}}/ecas?page=1&limit=20
+Authorization: Bearer {{token}}
+
+### Crear ECA (admin)
+POST {{base}}/ecas
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "nomEca": "ECA Laureles",
+  "direccion": "Cra 70 # 45-10",
+  "comuna": "Laureles",
+  "categoria": "Clasificación",
+  "ruta": "Ruta 6",
+  "macroruta": "Macroruta Occidente"
+}
+
+### Recuperadores (paginado)
+GET {{base}}/recuperadores?page=1&limit=20
+Authorization: Bearer {{token}}
+
+### Recuperador por cédula (vista Crear Reporte)
+GET {{base}}/recuperadores/cedula/1020304050
+Authorization: Bearer {{token}}
+
+### Crear recuperador
+POST {{base}}/recuperadores
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nombre": "Pedro", "apellido": "Gómez", "cedula": "55667788", "id_eca": 1, "bancarizado": true }
+
+### Crear reporte por cédula del recuperador
+POST {{base}}/reportes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "id_mat": 1, "cantidad": 120.5, "valor": 60000, "cedula_recuperador": "1020304050" }
+
+### Crear reporte por id_eca
+POST {{base}}/reportes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "id_mat": 2, "cantidad": 10, "valor": 8000, "id_eca": 1, "FechaVenta": "2026-12-14" }
+
+### Listar reportes con filtros
+GET {{base}}/reportes?page=1&limit=20&id_eca=1&desde=2026-12-01&hasta=2026-12-31
+Authorization: Bearer {{token}}
+
+### Resumen
+GET {{base}}/reportes/resumen?desde=2026-12-01&hasta=2026-12-31
+Authorization: Bearer {{token}}
+
+### Detalle de reporte
+GET {{base}}/reportes/1
+Authorization: Bearer {{token}}
+
+### Usuarios (admin)
+GET {{base}}/usuarios?page=1&limit=20
+Authorization: Bearer {{adminToken}}
+
+### Usuario por cédula
+GET {{base}}/usuarios/cedula/1000000002
+Authorization: Bearer {{adminToken}}
