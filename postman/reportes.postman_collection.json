@@ -1,0 +1,212 @@
+{
+  "info": {
+    "name": "API Reportes de Aprovechamiento",
+    "description": "Ejecute primero 'Login operario' y 'Login admin': guardan los tokens en variables de la colección.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
+    { "key": "token", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "adminToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login operario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('token', body.access_token);",
+                  "pm.collectionVariables.set('refreshToken', body.refresh_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"usuario\": \"operario1\",\n  \"clave\": \"Operario123*\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Login admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.collectionVariables.set('adminToken', pm.response.json().access_token);"]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"usuario\": \"admin1\",\n  \"clave\": \"Admin123*\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Refresh",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"refresh_token\": \"{{refreshToken}}\"\n}" },
+            "url": "{{baseUrl}}/auth/refresh"
+          }
+        },
+        {
+          "name": "Perfil",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/auth/profile" }
+        },
+        {
+          "name": "Logout (ejecutar al final)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"refresh_token\": \"{{refreshToken}}\"\n}" },
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Materiales",
+      "item": [
+        { "name": "Listar", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/materiales" } },
+        {
+          "name": "Crear (admin)",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"codigo\": 201,\n  \"nomMaterial\": \"Tetra Pak\"\n}" },
+            "url": "{{baseUrl}}/materiales"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ECAs",
+      "item": [
+        { "name": "Listar", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/ecas?page=1&limit=20" } },
+        {
+          "name": "Crear",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomEca\": \"ECA Laureles\",\n  \"direccion\": \"Cra 70 # 45-10\",\n  \"comuna\": \"Laureles\",\n  \"categoria\": \"Clasificación\",\n  \"ruta\": \"Ruta 6\",\n  \"macroruta\": \"Macroruta Occidente\"\n}"
+            },
+            "url": "{{baseUrl}}/ecas"
+          }
+        },
+        {
+          "name": "Eliminar lógico (admin)",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/ecas/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Recuperadores",
+      "item": [
+        { "name": "Listar", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/recuperadores?page=1&limit=20" } },
+        { "name": "Buscar por cédula", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/recuperadores/cedula/1020304050" } },
+        {
+          "name": "Crear",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Pedro\",\n  \"apellido\": \"Gómez\",\n  \"cedula\": \"55667788\",\n  \"id_eca\": 1,\n  \"bancarizado\": true\n}"
+            },
+            "url": "{{baseUrl}}/recuperadores"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reportes",
+      "item": [
+        {
+          "name": "Crear por cédula del recuperador",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_mat\": 1,\n  \"cantidad\": 120.5,\n  \"valor\": 60000,\n  \"cedula_recuperador\": \"1020304050\"\n}"
+            },
+            "url": "{{baseUrl}}/reportes"
+          }
+        },
+        {
+          "name": "Crear por id_eca",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_mat\": 2,\n  \"cantidad\": 10,\n  \"valor\": 8000,\n  \"id_eca\": 1,\n  \"FechaVenta\": \"2026-12-14\"\n}"
+            },
+            "url": "{{baseUrl}}/reportes"
+          }
+        },
+        {
+          "name": "Listar con filtros",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/reportes?page=1&limit=20&id_eca=1&desde=2026-12-01&hasta=2026-12-31" }
+        },
+        {
+          "name": "Resumen",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/reportes/resumen?desde=2026-12-01&hasta=2026-12-31" }
+        },
+        { "name": "Detalle", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/reportes/1" } }
+      ]
+    },
+    {
+      "name": "Usuarios (admin)",
+      "item": [
+        {
+          "name": "Listar",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/usuarios?page=1&limit=20"
+          }
+        },
+        {
+          "name": "Buscar por cédula",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/usuarios/cedula/1000000002"
+          }
+        }
+      ]
+    }
+  ]
+}
